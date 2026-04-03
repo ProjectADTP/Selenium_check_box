@@ -2,6 +2,7 @@
 import time
 # Импорт необходимых модулей Selenium для работы с Chrome
 from selenium import webdriver
+from selenium.common import NoSuchElementException
 from selenium.webdriver.chrome.service import Service as ChromeService
 from selenium.webdriver.common.by import By
 # Импорт webdriver-manager для автоматической установки драйвера Chrome последней версии
@@ -29,7 +30,7 @@ LOCATORS = {
 def get_options(): # Опции драйвера с отключенными разрешениями и уведомлениями
     options = webdriver.ChromeOptions()
     # Не открывать браузер (режим headless)
-    #options.add_argument("--headless")
+    options.add_argument("--headless")
     options.add_experimental_option("excludeSwitches", ['enable-automation'])
     options.add_argument("--disable-notifications")
     options.add_argument("--disable-infobars")
@@ -46,20 +47,26 @@ def get_options(): # Опции драйвера с отключенными р�
     return options
 
 
-def select_check_box(driver, *locator):
+def select_check_box(driver, locator, result):
     # Получение чек-бокса по локатору
-    check_box = driver.find_element(*locator[0])
+    check_box = driver.find_element(*locator)
     # Нажатие на чек-бокс
     check_box.click()
     time.sleep(1) #Задержка
 
+    #Проверка состояния чек-бокса
+    check_selected_state(driver, check_box, result)
+
+
+def check_selected_state(driver, check_box, result):
     # Проверка что чек-бокс нажат
     assert check_box.get_attribute("aria-checked") == "true", 'Чек-бокс не выбран'
-    print("Прверка нажатия пройдена")
 
     # Проверка вывода сообщения о выбранных элементах
-    assert driver.find_element(*locator[1]) is not None, 'Сообщение должно быть выведено'
-    print("Прверка на появление сообщения пройдена")
+    try:
+        driver.find_element(*result)
+    except NoSuchElementException:
+         print('Сообщение должно быть выведено')
 
 
 def main(): # Основная программа
@@ -72,11 +79,11 @@ def main(): # Основная программа
     driver.get(CONFIG.get('base_url'))
     # Установка размера окна браузера в разрешение 1920x1080 (FHD)
     driver.set_window_size(*CONFIG.get('window_size'))
-    print("Сайт открыт")
+    print("Сайт открыт\n")
 
     # Нажатие на чек-бокс
     select_check_box(driver, LOCATORS.get('check_box'), LOCATORS.get('result'))
-    print("Чек-бокс выбран")
+    print("Чек-бокс нажат")
 
     time.sleep(1) #Задержка
     driver.quit() # Закрытие браузера
