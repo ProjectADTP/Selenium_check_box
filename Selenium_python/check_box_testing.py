@@ -1,0 +1,87 @@
+#Импорт модуля time для работы с задержками
+import time
+# Импорт необходимых модулей Selenium для работы с Chrome
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service as ChromeService
+from selenium.webdriver.common.by import By
+# Импорт webdriver-manager для автоматической установки драйвера Chrome последней версии
+from webdriver_manager.chrome import ChromeDriverManager
+
+
+CONFIG = {
+    'base_url': 'https://demoqa.com/checkbox',
+    'window_size': (1920, 1080),
+}
+
+
+LOCATORS = {
+    'check_box': (
+        By.XPATH,
+        "//span[@class='rc-tree-checkbox' and @aria-label='Select Home']"
+    ),
+    'result': (
+        By.XPATH,
+        "//div[@id='result']"
+    )
+}
+
+
+def get_options(): # Опции драйвера с отключенными разрешениями и уведомлениями
+    options = webdriver.ChromeOptions()
+    # Не открывать браузер (режим headless)
+    #options.add_argument("--headless")
+    options.add_experimental_option("excludeSwitches", ['enable-automation'])
+    options.add_argument("--disable-notifications")
+    options.add_argument("--disable-infobars")
+    prefs = {
+        "credentials_enable_service": False,
+        "profile.password_manager_enabled": False,
+        "profile.password_manager_leak_detection": False,
+        "profile.default_content_setting_values.notifications": 2,
+        "profile.default_content_setting_values.geolocation": 2,
+        "profile.default_content_setting_values.media_stream": 2,
+        "translate": {"enabled": False},
+    }
+    options.add_experimental_option("prefs", prefs)
+    return options
+
+
+def select_check_box(driver, *locator):
+    # Получение чек-бокса по локатору
+    check_box = driver.find_element(*locator[0])
+    # Нажатие на чек-бокс
+    check_box.click()
+    time.sleep(1) #Задержка
+
+    # Проверка что чек-бокс нажат
+    assert check_box.get_attribute("aria-checked") == "true", 'Чек-бокс не выбран'
+    print("Прверка нажатия пройдена")
+
+    # Проверка вывода сообщения о выбранных элементах
+    assert driver.find_element(*locator[1]) is not None, 'Сообщение должно быть выведено'
+    print("Прверка на появление сообщения пройдена")
+
+
+def main(): # Основная программа
+    # Получение web драйвера браузера Chrome
+    driver = webdriver.Chrome(
+        options=get_options(),
+        service=ChromeService(ChromeDriverManager().install())
+    )
+    # Переход на указанную страницу в браузере
+    driver.get(CONFIG.get('base_url'))
+    # Установка размера окна браузера в разрешение 1920x1080 (FHD)
+    driver.set_window_size(*CONFIG.get('window_size'))
+    print("Сайт открыт")
+
+    # Нажатие на чек-бокс
+    select_check_box(driver, LOCATORS.get('check_box'), LOCATORS.get('result'))
+    print("Чек-бокс выбран")
+
+    time.sleep(1) #Задержка
+    driver.quit() # Закрытие браузера
+    print("\nСайт закрыт")
+
+
+if __name__ == '__main__':
+    main()
