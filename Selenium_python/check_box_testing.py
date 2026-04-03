@@ -70,24 +70,29 @@ def check_selected_state(driver, check_box, result):
 
 
 def main(): # Основная программа
-    # Получение web драйвера браузера Chrome
-    driver = webdriver.Chrome(
-        options=get_options(),
-        service=ChromeService(ChromeDriverManager().install())
-    )
-    # Переход на указанную страницу в браузере
-    driver.get(CONFIG.get('base_url'))
-    # Установка размера окна браузера в разрешение 1920x1080 (FHD)
-    driver.set_window_size(*CONFIG.get('window_size'))
-    print("Сайт открыт\n")
+    driver = None
+    try:
+        # Получение web драйвера браузера Chrome
+        driver = webdriver.Chrome(
+            options=get_options(),
+            service=ChromeService(ChromeDriverManager().install())
+        )
+        # Переход на указанную страницу в браузере
+        driver.get(CONFIG.get('base_url'))
+        # Установка размера окна браузера в разрешение 1920x1080 (FHD)
+        driver.set_window_size(*CONFIG.get('window_size'))
+        print("Сайт открыт\n")
 
-    # Нажатие на чек-бокс
-    select_check_box(driver, LOCATORS.get('check_box'), LOCATORS.get('result'))
-    print("Чек-бокс нажат")
-
-    time.sleep(1) #Задержка
-    driver.quit() # Закрытие браузера
-    print("\nСайт закрыт")
+        # Нажатие на чек-бокс
+        select_check_box(driver, LOCATORS.get('check_box'), LOCATORS.get('result'))
+        print("Чек-бокс нажат")
+    finally:
+        if driver:
+            time.sleep(1) #Задержка
+            driver.quit() # Закрытие браузера
+            print("\nСайт закрыт")
+        else:
+            print("Драйвер отсутсвует")
 
 
 if __name__ == '__main__':
